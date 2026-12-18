@@ -1,0 +1,190 @@
+/** What the server sends and expects (com.library.Model.DTO). Dates are ISO strings without time zone. */
+
+export interface Page<T> {
+  rows: T[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
+export interface AppInfo {
+  libraryName: string
+  demo: boolean
+  loanPeriodDays: number
+  maxRenewals: number
+  maxActiveLoans: number
+}
+
+export type Role = 'ADMIN' | 'LIBRARIAN'
+
+export interface CurrentUser {
+  id: number
+  username: string
+  displayName: string | null
+  role: Role
+  mustChangePassword: boolean
+}
+
+export interface StaffUser extends CurrentUser {
+  active: boolean
+  hasPassword: boolean
+}
+
+export interface Book {
+  id: number
+  title: string
+  subtitle: string | null
+  authors: string[]
+  categories: string[]
+  isbn: string | null
+  publisher: string | null
+  publicationYear: number | null
+  codes: string[]
+  shelves: string[]
+  totalCopies: number
+  availableCopies: number
+  waiting: number
+}
+
+export type CopyStatus = 'AVAILABLE' | 'ON_LOAN' | 'LOST' | 'DAMAGED' | 'WITHDRAWN'
+
+/** One physical book. "patrimonialNumber" is what the screens call "Código" and "shelf" is "Localização". */
+export interface Copy {
+  id: number
+  patrimonialNumber: string
+  shelf: string | null
+  status: CopyStatus
+  notes: string | null
+  reviewNote: string | null
+  bookId: number
+  bookTitle: string
+  loan: Loan | null
+}
+
+export interface BookDetail {
+  book: Book
+  copies: Copy[]
+  queue: Reservation[]
+}
+
+export interface CopyLookup {
+  copy: Copy
+  book: Book
+  nextReservation: Reservation | null
+}
+
+export type LoanOutcome = 'RETURNED' | 'DAMAGED' | 'LOST'
+
+export interface Loan {
+  id: number
+  copyId: number
+  patrimonialNumber: string
+  bookId: number
+  bookTitle: string
+  studentId: number
+  studentName: string
+  registrationNumber: string | null
+  classGroup: string | null
+  borrowedAt: string
+  dueDate: string
+  returnedAt: string | null
+  status: 'active' | 'overdue' | 'returned'
+  daysLate: number
+  renewalCount: number
+  renewalsLeft: number
+  outcome: LoanOutcome | null
+  notes: string | null
+}
+
+export interface ReturnResult {
+  loan: Loan
+  nextReservation: Reservation | null
+}
+
+export interface LoanContact {
+  loan: Loan
+  studentContact: string | null
+  guardianName: string | null
+  guardianRelationship: string | null
+  guardianContact: string | null
+}
+
+export interface Reservation {
+  id: number
+  bookId: number
+  bookTitle: string
+  studentId: number
+  studentName: string
+  registrationNumber: string | null
+  classGroup: string | null
+  createdAt: string
+  status: string
+  position: number | null
+  readyAt: string | null
+  closedAt: string | null
+}
+
+export interface Guardian {
+  fullName: string
+  relationship: string | null
+  contact: string | null
+  email: string | null
+}
+
+/** A reader ("Leitor" on screen). */
+export interface Student {
+  id: number
+  registrationNumber: string | null
+  fullName: string
+  classGroup: string | null
+  contact: string | null
+  active: boolean
+  guardian: Guardian | null
+}
+
+export interface StudentDetail {
+  student: Student
+  address: string | null
+  guardians: Guardian[]
+  borrowing: { allowed: boolean; code: string | null; reason: string | null; activeLoans: number; overdueLoans: number; maxActive: number }
+  totalLoans: number
+  booksRead: number
+  reservations: Reservation[]
+}
+
+export interface Dashboard {
+  titles: number
+  copies: number
+  availableCopies: number
+  activeLoans: number
+  overdueLoans: number
+  activeStudents: number
+  reservationsWaiting: number
+  reservationsReady: number
+  loansToday: number
+  returnsToday: number
+  copiesToReview: number
+  topOverdue: LoanContact[]
+}
+
+export interface ReaderCount {
+  studentId: number
+  fullName: string
+  classGroup: string | null
+  booksRead: number
+  deleted: boolean
+}
+
+export interface ActivityEntry {
+  id: number
+  occurredAt: string
+  username: string | null
+  activity: string
+  activityLabel: string
+  bookId: number | null
+  bookTitle: string | null
+  studentId: number | null
+  studentName: string | null
+  summary: string | null
+}

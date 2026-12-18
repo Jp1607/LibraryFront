@@ -1,40 +1,49 @@
-import { Routes, Route } from 'react-router-dom';
-import BookPage from '../pages/bookPages/BookList';
-import StudentPage from '../pages/student/StudentList';
-import { StudentRegister } from '../pages/student/StudentRegister';
-import { CreateBook } from '../pages/bookPages/BookCreate';
-import { BookBorrow } from '../pages/bookPages/BookBorrow';
-import { BorrowedBookList } from '../pages/bookFlow/BorrowedBookList';
-import Button from '../components/buttons/Button';
+import { Route, Routes } from 'react-router'
+import { useAuth } from '../auth/auth'
+import LLinkButton from '../components/buttons/LLinkButton'
+import LAppShell from '../components/layoutComponents/LAppShell'
+import LEmptyState from '../components/states/LEmptyState'
+import ActivityPage from '../pages/admin/ActivityPage'
+import UsersPage from '../pages/admin/UsersPage'
+import AccountPage from '../pages/auth/AccountPage'
+import BookDetailPage from '../pages/books/BookDetailPage'
+import BookFormPage from '../pages/books/BookFormPage'
+import BookListPage from '../pages/books/BookListPage'
+import DashboardPage from '../pages/DashboardPage'
+import DeskPage from '../pages/desk/DeskPage'
+import LoanListPage from '../pages/loans/LoanListPage'
+import BooksReadReportPage from '../pages/reports/BooksReadReportPage'
+import LoansReportPage from '../pages/reports/LoansReportPage'
+import ReportsPage from '../pages/reports/ReportsPage'
+import StudentDetailPage from '../pages/students/StudentDetailPage'
+import StudentFormPage from '../pages/students/StudentFormPage'
+import StudentListPage from '../pages/students/StudentListPage'
 
-const Router = () => {
-
-    const Index: React.FC = () => {
-
-        return (
-            <>
-                <Button kind='save' onClick={() => { }} />
-                <Button kind='add' onClick={() => { }} />
-                <Button kind='return' onClick={() => { }} />
-            </>
-        )
-
-    }
-
-    return (
-        <Routes>
-            <Route path="/index" element={<Index />} />
-            <Route path="/" element={<BookPage />} />
-            <Route path="/books" element={<BookPage />} />
-            <Route path="/books/new" element={<CreateBook />} />
-            <Route path="/books/new/:bookId" element={<CreateBook />} />
-            <Route path="/books/borrow/:bookId" element={<BookBorrow />} />
-            <Route path="/students" element={<StudentPage />} />
-            <Route path="/students/new" element={<StudentRegister />} />
-            <Route path="/students/new/:studentId" element={<StudentRegister />} />
-            <Route path='/borrowed' element={<BorrowedBookList />} />
-        </Routes>
-    );
-};
-
-export default Router;
+export default function AppRoutes() {
+  const { isAdmin } = useAuth()
+  return (
+    <Routes>
+      <Route element={<LAppShell />}>
+        <Route index element={<DashboardPage />} />
+        <Route path="emprestar" element={<DeskPage />} />
+        <Route path="acervo" element={<BookListPage />} />
+        <Route path="acervo/novo" element={<BookFormPage />} />
+        <Route path="acervo/:id" element={<BookDetailPage />} />
+        <Route path="acervo/:id/editar" element={<BookFormPage />} />
+        <Route path="leitores" element={<StudentListPage />} />
+        <Route path="leitores/novo" element={<StudentFormPage />} />
+        <Route path="leitores/:id" element={<StudentDetailPage />} />
+        <Route path="leitores/:id/editar" element={<StudentFormPage />} />
+        <Route path="relatorios" element={<ReportsPage />} />
+        <Route path="relatorios/emprestados" element={<LoansReportPage key="on-loan" kind="on-loan" />} />
+        <Route path="relatorios/atrasos" element={<LoansReportPage key="overdue" kind="overdue" />} />
+        <Route path="relatorios/livros-lidos" element={<BooksReadReportPage />} />
+        <Route path="emprestimos" element={<LoanListPage />} />
+        <Route path="minha-conta" element={<AccountPage />} />
+        {isAdmin && <Route path="usuarios" element={<UsersPage />} />}
+        {isAdmin && <Route path="atividades" element={<ActivityPage />} />}
+        <Route path="*" element={<LEmptyState title="Página não encontrada" hint="O endereço pode ter mudado ou exigir outro perfil de acesso." action={<LLinkButton to="/" variant="contained">Ir para o início</LLinkButton>} />} />
+      </Route>
+    </Routes>
+  )
+}

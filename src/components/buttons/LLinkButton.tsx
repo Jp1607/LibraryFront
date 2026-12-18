@@ -1,16 +1,9 @@
+import Button, { type ButtonProps } from '@mui/material/Button'
+import { Link } from 'react-router'
 
-import { PlainButton } from "./Button"
+type Props = Omit<ButtonProps<typeof Link>, 'component'>
 
-export type LLinkButtonProps = {
-    path: string,
-    label: string
-};
-
-export const LLinkButton: React.FC<LLinkButtonProps> = ({ path, label, ...rest }: LLinkButtonProps) => {
-
-    return (
-        <a href={path} style={{ width: '100%', height: '100%' }}>
-            {/* <PlainButton  {...rest} >{label}</PlainButton> */}
-        </a>
-    )
+/** A button that goes to another screen. */
+export default function LLinkButton(props: Props) {
+  return <Button {...props} component={Link} />
 }

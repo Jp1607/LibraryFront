@@ -1,51 +1,38 @@
-import React from 'react';
-import { CustomTable, CustomTableBody, CustomTableCell, CustomTableContainer, CustomTableHead, CustomTableRow } from './TableComponents';
-import { TableComponentProps } from '../../types/componentsTypes/tableTypes';
+import Box from '@mui/material/Box'
+import LinearProgress from '@mui/material/LinearProgress'
+import Paper from '@mui/material/Paper'
+import Stack from '@mui/material/Stack'
+import TablePagination from '@mui/material/TablePagination'
+import type { UseQueryResult } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
+import type { Page } from '../../types/api'
+import LErrorState from '../states/LErrorState'
+import LRows, { type LRowsProps } from './LRows'
+import type { ListState } from './useListState'
 
-const LTable = <T,>({ rows, columns, onRowClick }: TableComponentProps<T>) => {
-    const [selectedRowId, setSelectedRowId] = React.useState<number>();
-    const handleClick = (row: T, rowIndex: number) => {
-        setSelectedRowId(rowIndex)
-        onRowClick(row);
-    }
-
-    return (
-        <CustomTableContainer sx={{ height: "90vh" }}>
-            <CustomTable>
-                <CustomTableHead >
-                    <CustomTableRow sx={{ ':hover': { backgroundColor: 'white' } }}>
-                        {columns.map((column) => (
-                            <CustomTableCell key={column.key.toString()}>{column.label}</CustomTableCell>
-                        ))}
-                    </CustomTableRow>
-                </CustomTableHead>
-                <CustomTableBody>
-                    {rows.map((row, rowIndex) => {
-                        const selected = selectedRowId == rowIndex;
-                        return (
-                            <CustomTableRow
-                                sx={{
-                                    ':hover': { backgroundColor: '#c1f0c1' },
-                                    '&.Mui-selected': { backgroundColor: "#6fdc6f" }
-                                }}
-                                selected={selected}
-                                onClick={() => handleClick(row, rowIndex)}
-                                key={`table-row-${rowIndex}`}
-                            >
-                                {columns.map((column, columnIndex) => (
-                                    <CustomTableCell
-                                        key={`table-cell-row:${rowIndex}-column:${columnIndex}`}
-                                    >
-                                        {row[column.key] as React.ReactNode}
-                                    </CustomTableCell>
-                                ))}
-                            </CustomTableRow>
-                        )
-                    })}
-                </CustomTableBody>
-            </CustomTable>
-        </CustomTableContainer>
-    )
+type Props<T extends { id: number }> = Omit<LRowsProps<T>, 'rows' | 'sort' | 'onSort'> & {
+  query: UseQueryResult<Page<T>>
+  list: ListState
+  filters?: ReactNode
 }
 
-export default LTable
+/** A list that the server orders, filters and divides into pages. */
+export default function LTable<T extends { id: number }>({ query, list, filters, ...rest }: Props<T>) {
+  return (
+    <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
+      {filters && <LFilters>{filters}</LFilters>}
+      <Box sx={{ height: 3 }}>{query.isFetching && query.data && <LinearProgress sx={{ height: 3 }} aria-label="Atualizando" />}</Box>
+      {query.isError
+        ? <Box sx={{ p: 2 }}><LErrorState error={query.error} onRetry={() => void query.refetch()} /></Box>
+        : <LRows {...rest} rows={query.data?.rows} sort={list.sort} onSort={sort => list.set({ sort })} />}
+      {query.data && query.data.totalPages > 1 && (
+        <TablePagination component="div" count={query.data.totalElements} page={Math.min(list.page, query.data.totalPages - 1)} rowsPerPage={query.data.size} rowsPerPageOptions={[]}
+          onPageChange={(_, page) => list.set({ page: page ? String(page) : '' })} />
+      )}
+    </Paper>
+  )
+}
+
+export function LFilters({ children }: { children: ReactNode }) {
+  return <Stack direction="row" useFlexGap spacing={1.5} sx={{ flexWrap: 'wrap', p: 2, '& > *': { flex: '1 1 160px' }, displayPrint: 'none' }}>{children}</Stack>
+}

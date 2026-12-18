@@ -1,19 +1,28 @@
-import { BrowserRouter } from 'react-router-dom';
-import Router from './routes/Routes';
-import { LSideBar } from './components/layoutComponents/LSideBar';
-import { LBox } from './components/layoutComponents/LBox';
+import CssBaseline from '@mui/material/CssBaseline'
+import { ThemeProvider } from '@mui/material/styles'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { useState } from 'react'
+import { BrowserRouter } from 'react-router'
+import { createQueryClient } from './api/queryClient'
+import FeedbackProvider from './components/feedback/FeedbackProvider'
+import AuthGate from './auth/AuthGate'
+import AppRoutes from './routes/Routes'
+import { theme } from './styles/theme'
 
-const App = () => {
+export default function App() {
+  const [queryClient] = useState(createQueryClient)
   return (
-    <BrowserRouter>
-      <LBox display={"flex"} height={"100vh"} width={"100vw"}>
-        <LSideBar />
-        <LBox flexGrow={1} padding={3}>
-          <Router />
-        </LBox>
-      </LBox>
-    </BrowserRouter>
-  );
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <QueryClientProvider client={queryClient}>
+        <FeedbackProvider>
+          <BrowserRouter>
+            <AuthGate>
+              <AppRoutes />
+            </AuthGate>
+          </BrowserRouter>
+        </FeedbackProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
+  )
 }
-
-export default App;
