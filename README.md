@@ -1,54 +1,23 @@
-# React + TypeScript + Vite
+# Biblioteca Escolar: tela (LibraryFront)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19, Vite, TypeScript e MUI. Conversa só com `/api` no mesmo endereço; o servidor (`../LibraryBack`)
+entrega o build pronto. O protótipo anterior está guardado em `_prototipo-antigo/` (fora do build).
 
-Currently, two official plugins are available:
+Para os comandos abaixo, use o Node 24. O build pelo Maven (`mvn -f LibraryFront\pom.xml -DskipTests package`, na pasta `Library`) baixa
+o seu próprio Node para `target/node` e não depende do Node instalado.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Comando | O que faz |
+|---|---|
+| `npm ci` | Instala as dependências do `package-lock.json`. |
+| `npm run dev` | Tela em http://localhost:5373, mandando `/api` para `LIBRARY_BACKEND` (padrão http://127.0.0.1:8080). |
+| `npm run build` | Verifica os tipos e gera `dist/`, que o servidor copia para dentro do jar. |
+| `npm run lint` | ESLint. |
+| `npm test` | Testes dos componentes (Vitest, Testing Library e um servidor falso com MSW). |
+| `npm run e2e` | Percorre o sistema num Edge sem janela: entra, cadastra livro e leitor, empresta, devolve, abre os relatórios, baixa o CSV, gera o PDF A4 e confere o celular (375 px). Precisa de um servidor rodando, de preferência em modo demonstração: `E2E_URL=http://127.0.0.1:8080 E2E_SHOTS=pasta-das-imagens npm run e2e`. |
 
-## Expanding the ESLint configuration
+## Onde fica cada coisa
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
-```
+- `src/pages`: uma pasta por área do menu (Empréstimo e devolução em `desk`, Acervo em `books`, Leitores em
+  `students`, Relatórios em `reports`, Usuários e Atividades em `admin`).
+- `src/components`: peças comuns (página, seção, tabela que vira cartões no celular, campos, mensagens).
+- `src/api/requests.ts`: o único lugar que chama o servidor (sessão, CSRF e mensagens de erro em português).

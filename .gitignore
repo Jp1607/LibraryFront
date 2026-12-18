@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Node and npm downloaded by the Maven build, and Playwright output
+target/
+node/
+e2e-screens/
