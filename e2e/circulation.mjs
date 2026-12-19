@@ -154,10 +154,12 @@ try {
   await shot(page, '10-emprestimo')
   await page.keyboard.press('Enter') // the confirm button has the focus
   await snackbar(page, `emprestado para ${READER}`)
-  await lend(page, CODE2, READER)
-  await page.getByRole('button', { name: /^Emprestar até/ }).click()
-  await snackbar(page, 'Dom Casmurro')
-  check(true, 'dois empréstimos pelo teclado; o leitor continua selecionado')
+  // Regra 1.0.1: cada leitor pode ficar com 1 livro por vez
+  const codeField = page.getByLabel('Código do livro')
+  await codeField.fill(CODE2)
+  await codeField.press('Enter')
+  await page.getByText(/já está com 1 livro/).first().waitFor()
+  check(await page.getByRole('button', { name: /^Emprestar até/ }).isDisabled().catch(() => true), 'segundo livro para o mesmo leitor é recusado, com mensagem clara')
   await shot(page, '11-emprestados')
 
   await page.goto(readerUrl)
@@ -179,7 +181,7 @@ try {
   const classes = () => page.getByRole('table', { name: 'Livros emprestados' }).locator('tbody tr td:nth-child(4)').allInnerTexts()
   const filtered = await until(async () => {
     const shown = await classes()
-    return shown.length >= 2 && shown.every(name => name === '5º A') && shown
+    return shown.length >= 1 && shown.every(name => name === '5º A') && shown
   })
   check(!!filtered, `filtro por turma: ${(filtered || await classes()).length} linhas, todas da 5º A`)
 
@@ -199,7 +201,15 @@ try {
   // Return (client 3) and the reading record (client 6)
   await menu(page, 'Empréstimo e devolução')
   await page.getByRole('tab', { name: 'Devolver' }).click()
-  for (const code of [CODE1, CODE2]) {
+  for (const code of [CODE1, null, CODE2]) {
+    if (!code) { // liberado o primeiro livro, o segundo empréstimo passa
+      await page.getByRole('tab', { name: 'Emprestar' }).click()
+      await lend(page, CODE2, READER)
+      await page.getByRole('button', { name: /^Emprestar até/ }).click()
+      await snackbar(page, 'Dom Casmurro')
+      await page.getByRole('tab', { name: 'Devolver' }).click()
+      continue
+    }
     const field = page.getByLabel('Código do livro')
     await field.fill(code)
     await field.press('Enter')
