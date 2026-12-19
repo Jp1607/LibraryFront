@@ -14,6 +14,7 @@ import LLink from '../../components/buttons/LLink'
 import LStudentPicker from '../../components/inputs/LStudentPicker'
 import { LCopyStatus, LLoanStatus } from '../../components/status/LStatus'
 import type { CopyLookup, Loan, Page, Student, StudentDetail } from '../../types/api'
+import LDateField from '../../components/inputs/LDateField'
 import { formatDate, isoDate, plural } from '../../utils/format'
 import RecentList from './RecentList'
 
@@ -167,9 +168,8 @@ export default function LendPanel({ initialCode, initialReader, onReturn }: Prop
       </Box>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' } }}>
         <Button ref={confirmButton} variant="contained" size="large" disabled={!ready} loading={lend.isPending} onClick={() => lend.mutate()}>Emprestar até {formatDate(dueIso)}</Button>
-        <TextField type="date" label="Devolução em" size="small" value={dueIso} onChange={event => setChosenDue(event.target.value || null)}
-          error={!dueValid} helperText={dueValid ? `Prazo padrão: ${info.data?.loanPeriodDays ?? 14} dias` : 'De hoje até 365 dias'}
-          slotProps={{ htmlInput: { min: isoDate(earliest), max: isoDate(latest), 'aria-label': 'Data de devolução' }, inputLabel: { shrink: true } }} />
+        <LDateField label="Devolução em" size="small" ariaLabel="Data de devolução" value={dueIso} onChange={value => setChosenDue(value || null)}
+          error={!dueValid} helperText={dueValid ? `Prazo padrão: ${info.data?.loanPeriodDays ?? 14} dias` : 'De hoje até 365 dias'} />
         <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', md: 'block' } }}>Enter confirma · F2 volta ao código · F4 vai ao leitor</Typography>
       </Stack>
       <RecentList title="Emprestados agora há pouco" loans={recent} describe={loan => `devolver até ${formatDate(loan.dueDate)}`} />
