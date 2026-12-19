@@ -81,6 +81,12 @@ export interface CopyLookup {
   nextReservation: Reservation | null
 }
 
+/** Lending by title: a matching title with every copy. */
+export interface CopyTitle {
+  book: Book
+  copies: Copy[]
+}
+
 export type LoanOutcome = 'RETURNED' | 'DAMAGED' | 'LOST'
 
 export interface Loan {

@@ -6,17 +6,18 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useAppInfo } from '../../api/queries'
 import { api, type ApiError } from '../../api/requests'
 import { useAction } from '../../api/useAction'
 import LLink from '../../components/buttons/LLink'
 import LStudentPicker from '../../components/inputs/LStudentPicker'
 import { LCopyStatus, LLoanStatus } from '../../components/status/LStatus'
-import type { CopyLookup, Loan, Page, Student, StudentDetail } from '../../types/api'
+import type { Copy, CopyLookup, CopyTitle, Loan, Page, Student, StudentDetail } from '../../types/api'
 import LDateField from '../../components/inputs/LDateField'
 import { formatDate, isoDate, plural } from '../../utils/format'
 import RecentList from './RecentList'
+import TitleChoices, { pickableCopies } from './TitleChoices'
 
 interface Props {
   initialCode: string
@@ -34,22 +35,45 @@ export default function LendPanel({ initialCode, initialReader, onReturn }: Prop
   const [found, setFound] = useState<CopyLookup | null>(null)
   const [reader, setReader] = useState<Student | null>(null)
   const [recent, setRecent] = useState<Loan[]>([])
+  const [titles, setTitles] = useState<CopyTitle[] | null>(null) // results of a search by title or author
+  const [activeId, setActiveId] = useState<number | null>(null)
   const [chosenDue, setChosenDue] = useState<string | null>(null) // null: the default period
   const codeInput = useRef<HTMLInputElement>(null)
   const readerInput = useRef<HTMLInputElement>(null)
   const confirmButton = useRef<HTMLButtonElement>(null)
 
-  const lookup = useMutation<CopyLookup, ApiError, string>({
-    mutationFn: number => api.get('/copies/lookup', { number }),
-    onSuccess: setFound,
+  // A scanned or typed code is looked up first. When no copy has that code, the text is searched as a title or author.
+  const lookup = useMutation<CopyLookup | CopyTitle[], ApiError, string>({
+    mutationFn: async text => {
+      try {
+        return await api.get<CopyLookup>('/copies/lookup', { number: text })
+      } catch (error) {
+        if ((error as ApiError).code !== 'COPY_NOT_FOUND') throw error
+        const matches = await api.get<CopyTitle[]>('/copies/search', { q: text })
+        if (matches.length === 0) throw error
+        return matches
+      }
+    },
+    onSuccess: result => {
+      if (Array.isArray(result)) {
+        setFound(null)
+        setTitles(result)
+        setActiveId(pickableCopies(result)[0]?.id ?? null)
+      } else {
+        setTitles(null)
+        setFound(result)
+      }
+    },
     onError: () => {
       setFound(null)
+      setTitles(null)
       codeInput.current?.select()
     },
   })
   const lend = useAction(() => api.post<Loan>('/loans', { patrimonialNumber: found!.copy.patrimonialNumber, studentId: reader!.id, ...(chosenDue ? { dueDate: chosenDue } : {}) }), {
     success: loan => `“${loan.bookTitle}” emprestado para ${loan.studentName} até ${formatDate(loan.dueDate)}.`,
     onSuccess: loan => {
+      setTitles(null)
       setRecent(list => [loan, ...list].slice(0, 8))
       setFound(null)
       setCode('')
@@ -98,10 +122,31 @@ export default function LendPanel({ initialCode, initialReader, onReturn }: Prop
   }, [])
 
   const { reset: clearRefusal } = lend
+  const choices = titles ? pickableCopies(titles) : []
+  const pick = (copy: Copy) => {
+    setTitles(null)
+    setCode(copy.patrimonialNumber)
+    clearRefusal()
+    lookup.mutate(copy.patrimonialNumber)
+  }
   const submitCode = (event: FormEvent) => {
     event.preventDefault()
     clearRefusal()
-    if (code.trim()) lookup.mutate(code.trim())
+    const active = choices.find(copy => copy.id === activeId)
+    if (titles && active) pick(active) // Enter on the list picks the highlighted copy
+    else if (code.trim()) lookup.mutate(code.trim())
+  }
+  const walkChoices = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (!titles) return
+    if (event.key === 'Escape') {
+      setTitles(null)
+      return
+    }
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+    if (!step || choices.length === 0) return
+    event.preventDefault()
+    const at = choices.findIndex(copy => copy.id === activeId)
+    setActiveId(choices[(at + step + choices.length) % choices.length].id)
   }
 
   return (
@@ -110,8 +155,12 @@ export default function LendPanel({ initialCode, initialReader, onReturn }: Prop
         <Box>
           <Typography variant="h2" sx={{ mb: 1.5 }}>Livro</Typography>
           <Stack component="form" direction="row" spacing={1} onSubmit={submitCode}>
-            <TextField inputRef={codeInput} autoFocus={!initialCode} label="Código do livro" value={code} onChange={event => setCode(event.target.value)} error={lookup.isError}
-              helperText="Leia o código de barras ou digite e tecle Enter" slotProps={{ htmlInput: { autoComplete: 'off', inputMode: 'text' } }} />
+            <TextField inputRef={codeInput} autoFocus={!initialCode} label="Código, título ou autor" value={code} error={lookup.isError} onKeyDown={walkChoices}
+              onChange={event => {
+                setCode(event.target.value)
+                setTitles(null)
+              }}
+              helperText="Leia o código de barras, ou digite o código ou parte do título e tecle Enter" slotProps={{ htmlInput: { autoComplete: 'off', inputMode: 'text', 'aria-label': 'Código, título ou autor' } }} />
             <Button type="submit" variant="outlined" loading={lookup.isPending} sx={{ height: 40 }}>Buscar</Button>
           </Stack>
           <Box aria-live="polite">
@@ -121,6 +170,7 @@ export default function LendPanel({ initialCode, initialReader, onReturn }: Prop
                 {lookup.error.code === 'COPY_NOT_FOUND' && <LLink to={`/acervo/novo?codigo=${encodeURIComponent(lookup.variables)}`}>Cadastrar este livro</LLink>}
               </Alert>
             )}
+            {titles && <TitleChoices titles={titles} activeId={activeId} onPick={pick} onActivate={copy => setActiveId(copy.id)} />}
             {found && (
               <Paper variant="outlined" sx={{ p: 2, mt: 1.5 }}>
                 <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
