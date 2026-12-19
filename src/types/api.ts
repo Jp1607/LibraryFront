@@ -8,6 +8,12 @@ export interface Page<T> {
   totalPages: number
 }
 
+export interface LoanSettings {
+  periodDays: number
+  maxActive: number
+  maxRenewals: number
+}
+
 export interface AppInfo {
   libraryName: string
   demo: boolean

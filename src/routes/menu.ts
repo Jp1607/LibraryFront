@@ -2,6 +2,7 @@ import AssessmentIcon from '@mui/icons-material/AssessmentOutlined'
 import DashboardIcon from '@mui/icons-material/SpaceDashboardOutlined'
 import GroupIcon from '@mui/icons-material/GroupOutlined'
 import HistoryIcon from '@mui/icons-material/History'
+import SettingsIcon from '@mui/icons-material/SettingsOutlined'
 import ListIcon from '@mui/icons-material/ListAlt'
 import ManageIcon from '@mui/icons-material/ManageAccountsOutlined'
 import MenuBookIcon from '@mui/icons-material/MenuBookOutlined'
@@ -31,6 +32,7 @@ export const MENU: MenuGroup[] = [
     admin: true,
     items: [
       { to: '/usuarios', label: 'Usuários', Icon: ManageIcon },
+      { to: '/configuracoes', label: 'Configurações', Icon: SettingsIcon },
       { to: '/atividades', label: 'Atividades', Icon: HistoryIcon },
     ],
   },

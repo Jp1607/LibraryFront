@@ -4,6 +4,7 @@ import LLinkButton from '../components/buttons/LLinkButton'
 import LAppShell from '../components/layoutComponents/LAppShell'
 import LEmptyState from '../components/states/LEmptyState'
 import ActivityPage from '../pages/admin/ActivityPage'
+import SettingsPage from '../pages/admin/SettingsPage'
 import UsersPage from '../pages/admin/UsersPage'
 import AccountPage from '../pages/auth/AccountPage'
 import BookDetailPage from '../pages/books/BookDetailPage'
@@ -41,6 +42,7 @@ export default function AppRoutes() {
         <Route path="emprestimos" element={<LoanListPage />} />
         <Route path="minha-conta" element={<AccountPage />} />
         {isAdmin && <Route path="usuarios" element={<UsersPage />} />}
+        {isAdmin && <Route path="configuracoes" element={<SettingsPage />} />}
         {isAdmin && <Route path="atividades" element={<ActivityPage />} />}
         <Route path="*" element={<LEmptyState title="Página não encontrada" hint="O endereço pode ter mudado ou exigir outro perfil de acesso." action={<LLinkButton to="/" variant="contained">Ir para o início</LLinkButton>} />} />
       </Route>
