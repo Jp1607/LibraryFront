@@ -10,7 +10,7 @@ export function reader(id: number, fullName: string, extra: Partial<Student> = {
 
 export function readerDetail(student: Student): StudentDetail {
   return {
-    student, address: null, guardians: [], totalLoans: 0, booksRead: 0, reservations: [],
+    student, address: null, guardians: [], totalLoans: 0, booksRead: 0, reservations: [], reviewNote: null,
     borrowing: { allowed: true, code: null, reason: null, activeLoans: 0, overdueLoans: 0, maxActive: 3 },
   }
 }

@@ -44,6 +44,12 @@ export default function StudentDetailPage() {
         <Button color="inherit" loading={changeState.isPending} onClick={() => changeState.mutate(!student.active)}>{student.active ? 'Desativar' : 'Reativar'}</Button>
         <Button color="error" onClick={() => void remove(student)}>Excluir</Button>
       </>}>
+      {detail.data.reviewNote && (
+        <Alert severity="info" sx={{ mb: 3, displayPrint: 'none' }}
+          action={<LLinkButton to={`/leitores/${id}/editar`} color="inherit" size="small">Corrigir</LLinkButton>}>
+          {detail.data.reviewNote}
+        </Alert>
+      )}
       {borrowing.reason && student.active && <Alert severity="warning" sx={{ mb: 3, displayPrint: 'none' }}>{borrowing.reason}</Alert>}
       <LSection title="Cadastro">
         <LFacts facts={[

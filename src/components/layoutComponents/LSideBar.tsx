@@ -56,6 +56,11 @@ export default function LSideBar({ onNavigate }: { onNavigate?: () => void }) {
       <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)} anchorOrigin={{ vertical: 'top', horizontal: 'left' }} transformOrigin={{ vertical: 'bottom', horizontal: 'left' }}>
         <MenuItem component={Link} to="/minha-conta" onClick={() => { setAnchor(null); onNavigate?.() }}>Trocar minha senha</MenuItem>
         <MenuItem onClick={logout}>Sair</MenuItem>
+        {info.data?.version && (
+          <Typography component="li" role="none" sx={{ px: 2, pt: 1, fontSize: '0.75rem', color: 'text.secondary' }}>
+            Versão {info.data.version}
+          </Typography>
+        )}
       </Menu>
     </Box>
   )

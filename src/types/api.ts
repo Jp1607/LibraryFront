@@ -14,6 +14,7 @@ export interface AppInfo {
   loanPeriodDays: number
   maxRenewals: number
   maxActiveLoans: number
+  version: string
 }
 
 export type Role = 'ADMIN' | 'LIBRARIAN'
@@ -151,6 +152,8 @@ export interface StudentDetail {
   totalLoans: number
   booksRead: number
   reservations: Reservation[]
+  /** Set by the update from the old system when something needs a person to check it; cleared on save. */
+  reviewNote: string | null
 }
 
 export interface Dashboard {

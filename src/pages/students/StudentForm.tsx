@@ -1,4 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import Alert from '@mui/material/Alert'
+import AlertTitle from '@mui/material/AlertTitle'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
@@ -21,12 +23,12 @@ import { formatPhone, orNull } from '../../utils/format'
 const phone = z.string().refine(text => !text.trim() || /^\+?[\d\s().-]+$/.test(text.trim()) && text.replace(/\D/g, '').length >= 8 && text.replace(/\D/g, '').length <= 15,
   'Use de 8 a 15 números, com DDD')
 const schema = z.object({
-  fullName: z.string().trim().min(1, 'Informe o nome').max(255, 'Nome longo demais'),
+  fullName: z.string().trim().min(1, 'Informe o nome').max(512, 'Nome longo demais'),
   address: z.string().max(255, 'Endereço longo demais'),
   contact: phone,
   classGroup: z.string().max(32, 'Use até 32 letras'),
   registrationNumber: z.string().max(32, 'Use até 32 letras'),
-  guardianName: z.string().max(255, 'Nome longo demais'),
+  guardianName: z.string().max(512, 'Nome longo demais'),
   guardianRelationship: z.string().max(64, 'Use até 64 letras'),
   guardianContact: phone,
   guardianEmail: z.string().trim().refine(text => !text || /^\S+@\S+\.\S+$/.test(text), 'E-mail inválido'),
@@ -81,6 +83,12 @@ export default function StudentForm({ detail }: { detail?: StudentDetail }) {
   return (
     <Paper variant="outlined" component="form" noValidate onSubmit={submit(false)} sx={{ p: 3 }}>
       <Stack spacing={2.5}>
+        {detail?.reviewNote && (
+          <Alert severity="warning">
+            <AlertTitle>Confira este cadastro</AlertTitle>
+            {detail.reviewNote} O aviso some quando você salvar.
+          </Alert>
+        )}
         <LTextField control={control} name="fullName" label="Nome" required autoFocus autoComplete="off" />
         <LTextField control={control} name="address" label="Endereço" autoComplete="off" />
         <Box sx={{ display: 'grid', gap: 2.5, gridTemplateColumns: { sm: '1fr 1fr' } }}>

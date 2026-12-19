@@ -87,4 +87,35 @@ describe('reader list', () => {
     expect(await screen.findByText(/Registre a devolução antes de excluir/)).toBeInTheDocument()
     expect(deleted).toBe(1)
   })
+  it('says what is kept and what is erased before deleting a reader', async () => {
+    server.use(
+      http.get('/api/students/class-groups', () => HttpResponse.json(['5A'])),
+      http.get('/api/students', () => HttpResponse.json({ rows: [reader(4, 'Carla Dias')], page: 0, size: 20, totalElements: 1, totalPages: 1 })),
+    )
+    const user = userEvent.setup()
+    renderAt(<StudentListPage />, { path: '/leitores' })
+    await user.click(await screen.findByRole('button', { name: 'Excluir Carla Dias' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('Ficam guardados só o nome, a turma e os livros que esta pessoa leu, para os relatórios.')
+    expect(dialog).toHaveTextContent('Endereço, telefone, matrícula e responsáveis são apagados, e isso não pode ser desfeito.')
+  })
+
+  it('shows what the update from the old system asks to check, and saves the other fields', async () => {
+    const note = 'O telefone 123 veio do sistema antigo e parece incompleto: confira e corrija.'
+    let sent: unknown
+    server.use(http.get('/api/students/class-groups', () => HttpResponse.json(['7', '8A'])))
+    server.use(http.put('/api/students/9', async ({ request }) => {
+      sent = await request.json()
+      return HttpResponse.json(readerDetail(reader(9, 'Davi Lima')))
+    }))
+    const user = userEvent.setup()
+    renderAt(<StudentForm detail={{ ...readerDetail(reader(9, 'Davi Lima', { classGroup: '7' })), reviewNote: note }} />, { path: '/leitores/9/editar' })
+    expect(screen.getByRole('alert')).toHaveTextContent('Confira este cadastro')
+    expect(screen.getByRole('alert')).toHaveTextContent(note)
+
+    await user.clear(input('classGroup'))
+    await user.type(input('classGroup'), '8A')
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(sent).toMatchObject({ fullName: 'Davi Lima', classGroup: '8A', contact: null }))
+  })
 })

@@ -17,7 +17,8 @@ export function useDeleteReader(onDeleted?: () => void) {
   return async (reader: Reader) => {
     const sure = await confirm({
       title: `Excluir ${reader.fullName}?`,
-      message: 'O cadastro sai da lista de leitores. O registro dos livros que esta pessoa leu continua nos relatórios.',
+      message: 'Ficam guardados só o nome, a turma e os livros que esta pessoa leu, para os relatórios. '
+        + 'Endereço, telefone, matrícula e responsáveis são apagados, e isso não pode ser desfeito.',
       confirmLabel: 'Excluir',
       danger: true,
     })
