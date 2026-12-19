@@ -183,12 +183,15 @@ export interface Dashboard {
   topOverdue: LoanContact[]
 }
 
+/** One line of "Melhores leitores". Readers with the same number of titles share the position (1, 2, 2, 4). */
 export interface ReaderCount {
+  position: number
   studentId: number
   fullName: string
   classGroup: string | null
+  /** Distinct titles read (returned, not lost). */
   booksRead: number
-  deleted: boolean
+  loansReturned: number
 }
 
 export interface ActivityEntry {

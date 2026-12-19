@@ -17,7 +17,7 @@ import LSection from '../components/layoutComponents/LSection'
 import LErrorState from '../components/states/LErrorState'
 import { LLoanStatus } from '../components/status/LStatus'
 import LRows from '../components/tables/LRows'
-import type { Dashboard } from '../types/api'
+import type { Dashboard, ReaderCount } from '../types/api'
 import { plural } from '../utils/format'
 
 function Tile({ to, label, value, note, alert }: { to: string; label: string; value: number | undefined; note: ReactNode; alert?: boolean }) {
@@ -37,6 +37,7 @@ export default function DashboardPage() {
   const { user } = useAuth()
   const dashboard = useQuery({ queryKey: ['dashboard'], queryFn: () => api.get<Dashboard>('/dashboard') })
   const d = dashboard.data
+  const best = useQuery({ queryKey: ['reports', 'readers', 'dashboard'], queryFn: () => api.get<ReaderCount[]>('/reports/readers', { top: 5 }) })
   return (
     <LPage title={`Olá, ${user.displayName ?? user.username}`}
       subtitle={d && `Hoje: ${plural(d.loansToday, 'empréstimo', 'empréstimos')} e ${plural(d.returnsToday, 'devolução', 'devoluções')}.`}
@@ -71,6 +72,15 @@ export default function DashboardPage() {
                 {!row.studentContact && <Typography variant="body2" color="text.secondary">{row.guardianName}</Typography>}
               </>
             ) : null },
+          ]} />
+      </LSection>
+      <LSection title="Melhores leitores do ano" flush actions={<LLinkButton to="/relatorios/livros-lidos" size="small">Ver ranking</LLinkButton>}>
+        <LRows caption="Melhores leitores do ano" rows={best.data?.map(row => ({ ...row, id: row.studentId }))} empty={{ title: 'Ninguém devolveu livros este ano', hint: 'Cada título devolvido conta uma vez para o leitor.' }}
+          columns={[
+            { label: 'Posição', render: row => `${row.position}º` },
+            { label: 'Leitor', render: row => <LLink to={`/leitores/${row.studentId}`}>{row.fullName}</LLink> },
+            { label: 'Turma', render: row => row.classGroup },
+            { label: 'Livros lidos', render: row => row.booksRead },
           ]} />
       </LSection>
     </LPage>

@@ -3,7 +3,7 @@ import Button from '@mui/material/Button'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { api } from '../../api/requests'
 import { useAction } from '../../api/useAction'
 import LLink from '../../components/buttons/LLink'
@@ -17,7 +17,9 @@ import LErrorState from '../../components/states/LErrorState'
 import { LChip, LLoanStatus } from '../../components/status/LStatus'
 import LRows from '../../components/tables/LRows'
 import type { Loan, Page, StudentDetail } from '../../types/api'
+import LPeriodSelect from '../../components/inputs/LPeriodSelect'
 import { formatDate } from '../../utils/format'
+import { parsePreset, presetRange } from '../../utils/period'
 import { useDeleteReader } from './useDeleteReader'
 
 const BACK = { to: '/leitores', label: 'Leitores' }
@@ -27,7 +29,20 @@ export default function StudentDetailPage() {
   const navigate = useNavigate()
   const detail = useQuery({ queryKey: ['students', id], queryFn: () => api.get<StudentDetail>(`/students/${id}`) })
   const open = useQuery({ queryKey: ['loans', 'open-of', id], queryFn: () => api.get<Page<Loan>>('/loans', { status: 'active', studentId: id, sort: 'dueDate' }) })
-  const read = useQuery({ queryKey: ['loans', 'read-by', id], queryFn: () => api.get<Loan[]>('/reports/books-read', { studentId: id }) })
+  const [params, setParams] = useSearchParams()
+  const preset = parsePreset(params.get('periodo') ?? '', 'tudo')
+  const range = presetRange(preset, new Date(), { from: params.get('de') ?? '', to: params.get('ate') ?? '' })
+  const readFilters = { studentId: id, ...(range.from ? { from: range.from } : {}), ...(range.to ? { to: range.to } : {}) }
+  const read = useQuery({ queryKey: ['loans', 'read-by', readFilters], queryFn: () => api.get<Loan[]>('/reports/books-read', readFilters), placeholderData: previous => previous })
+  const setPeriod = (changes: Record<string, string>) => setParams(current => {
+    const next = new URLSearchParams(current)
+    for (const [name, value] of Object.entries(changes)) {
+      if (value) next.set(name, value)
+      else next.delete(name)
+    }
+    return next
+  }, { replace: true })
+  const titlesRead = new Set(read.data?.map(loan => loan.bookId)).size
   const remove = useDeleteReader(() => void navigate('/leitores', { replace: true }))
   const changeState = useAction((active: boolean) => api.patch<StudentDetail>(`/students/${id}/state`, { active }),
     { success: ({ student }) => student.active ? `${student.fullName} pode pegar livros de novo.` : `Cadastro de ${student.fullName} desativado.` })
@@ -73,14 +88,18 @@ export default function StudentDetailPage() {
             { label: 'Ações', kind: 'actions', render: loan => <LoanActions loan={loan} /> },
           ]} />
       </LSection>
-      <LSection title={read.data?.length ? `Livros lidos (${read.data.length})` : 'Livros lidos'} flush
-        actions={!!read.data?.length && (
-          <Stack direction="row" spacing={1} sx={{ displayPrint: 'none' }}>
-            <Button size="small" onClick={() => window.print()}>Imprimir</Button>
-            <Button size="small" href={api.href('/reports/books-read.csv', { studentId: id })}>Baixar CSV</Button>
+      <LSection title={read.data?.length ? `Livros lidos (${titlesRead}${titlesRead === read.data.length ? '' : ` títulos em ${read.data.length} empréstimos`})` : 'Livros lidos'} flush
+        actions={(
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', displayPrint: 'none' }}>
+            <LPeriodSelect size="small" label="Período" presets={['tudo', 'ano', 'passado', 'mes', 'custom']} preset={preset} from={range.from} to={range.to}
+              onPreset={value => setPeriod({ periodo: value === 'tudo' ? '' : value, de: '', ate: '' })} onFrom={de => setPeriod({ de })} onTo={ate => setPeriod({ ate })} />
+            {!!read.data?.length && <>
+              <Button size="small" onClick={() => window.print()}>Imprimir</Button>
+              <Button size="small" href={api.href('/reports/books-read.csv', readFilters)}>Baixar CSV</Button>
+            </>}
           </Stack>
         )}>
-        <LRows caption="Livros lidos" rows={read.data} empty={{ title: 'Nenhum livro lido ainda', hint: 'Cada livro devolvido entra aqui, com as datas.' }}
+        <LRows caption="Livros lidos" rows={read.data} empty={{ title: preset === 'tudo' ? 'Nenhum livro lido ainda' : 'Nenhum livro lido neste período', hint: 'Cada livro devolvido entra aqui, com as datas.' }}
           columns={[
             { label: 'Livro', render: loan => <LLink to={`/acervo/${loan.bookId}`}>{loan.bookTitle}</LLink> },
             { label: 'Código', render: loan => loan.patrimonialNumber },

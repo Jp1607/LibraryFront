@@ -10,7 +10,7 @@ import LPage from '../../components/layoutComponents/LPage'
 const REPORTS = [
   { to: '/relatorios/emprestados', title: 'Livros emprestados', text: 'Tudo o que está fora da biblioteca agora, com quem e até quando.' },
   { to: '/relatorios/atrasos', title: 'Atrasos na devolução', text: 'Quem passou do prazo, do maior atraso para o menor, com o telefone para ligar.' },
-  { to: '/relatorios/livros-lidos', title: 'Livros lidos', text: 'Quantos livros cada leitor leu no período, por turma, e quais foram.' },
+  { to: '/relatorios/livros-lidos', title: 'Melhores leitores', text: 'Ranking de quem mais leu no ano ou em outro período, por turma, para premiar os melhores.' },
 ]
 
 export default function ReportsPage() {

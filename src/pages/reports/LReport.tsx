@@ -21,7 +21,7 @@ interface Props<T extends { id: number }> extends Pick<LRowsProps<T>, 'columns' 
   csv: string
   filters: ReactNode
   /** The filters in words, for the paper. */
-  applied: string[]
+  applied: (string | false)[]
   total: (rows: T[]) => string
 }
 
