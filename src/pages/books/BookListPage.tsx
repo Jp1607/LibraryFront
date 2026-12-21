@@ -8,6 +8,7 @@ import { Link } from 'react-router'
 import { useGenres } from '../../api/queries'
 import { api } from '../../api/requests'
 import LLink from '../../components/buttons/LLink'
+import ImportButton from '../imports/ImportButton'
 import LLinkButton from '../../components/buttons/LLinkButton'
 import LSearchField from '../../components/inputs/LSearchField'
 import LSelect from '../../components/inputs/LSelect'
@@ -37,7 +38,7 @@ function Catalogue() {
   const books = useQuery({ queryKey: ['books', query], queryFn: () => api.get<Page<Book>>('/books', query), placeholderData: previous => previous })
   const filtered = !!(list.get('q') || list.get('genero') || available)
   return (
-    <LPage title="Acervo" actions={<LLinkButton to="/acervo/novo" variant="contained" startIcon={<AddIcon />}>Novo livro</LLinkButton>}>
+    <LPage title="Acervo" actions={<><ImportButton kind="books" /><LLinkButton to="/acervo/novo" variant="contained" startIcon={<AddIcon />}>Novo livro</LLinkButton></>}>
       <LTable caption="Acervo" query={books} list={list}
         empty={filtered
           ? { title: 'Nenhum livro encontrado', hint: 'Confira o que foi digitado ou mude os filtros.' }

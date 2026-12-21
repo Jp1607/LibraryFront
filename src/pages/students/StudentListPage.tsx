@@ -11,6 +11,7 @@ import { Link } from 'react-router'
 import { api } from '../../api/requests'
 import { useAction } from '../../api/useAction'
 import LLink from '../../components/buttons/LLink'
+import ImportButton from '../imports/ImportButton'
 import LLinkButton from '../../components/buttons/LLinkButton'
 import LPhone from '../../components/buttons/LPhone'
 import LClassSelect from '../../components/inputs/LClassSelect'
@@ -37,7 +38,7 @@ export default function StudentListPage() {
   })
   const filtered = !!(list.get('q') || list.get('turma') || state)
   return (
-    <LPage title="Leitores" actions={<LLinkButton to="/leitores/novo" variant="contained" startIcon={<AddIcon />}>Novo leitor</LLinkButton>}>
+    <LPage title="Leitores" actions={<><ImportButton kind="students" /><LLinkButton to="/leitores/novo" variant="contained" startIcon={<AddIcon />}>Novo leitor</LLinkButton></>}>
       {selected.length > 0 && (
         <Alert severity="info" sx={{ mb: 2 }} action={<Button size="small" color="inherit" loading={activate.isPending} onClick={() => activate.mutate()}>Reativar</Button>}>
           {plural(selected.length, 'leitor selecionado', 'leitores selecionados')}

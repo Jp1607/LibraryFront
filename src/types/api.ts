@@ -206,3 +206,46 @@ export interface ActivityEntry {
   studentName: string | null
   summary: string | null
 }
+
+export interface ImportField {
+  id: string
+  label: string
+  required: boolean
+  /** Several file columns may feed this field (authors, genres). */
+  multi: boolean
+}
+
+export interface ImportFileColumn {
+  index: number
+  header: string
+  samples: string[]
+}
+
+export interface ImportColumns {
+  sheets: string[]
+  sheet: string | null
+  lineCount: number
+  columns: ImportFileColumn[]
+  fields: ImportField[]
+  suggestions: Record<string, number[]>
+}
+
+export interface ImportRow {
+  line: number
+  action: 'CREATE' | 'UPDATE' | 'SKIP' | 'ERROR'
+  values: Record<string, string>
+  errors: string[]
+  warnings: string[]
+}
+
+export interface ImportResult {
+  columns: string[]
+  ignoredColumns: string[]
+  total: number
+  toCreate: number
+  toUpdate: number
+  toSkip: number
+  withErrors: number
+  committed: boolean
+  rows: ImportRow[]
+}
